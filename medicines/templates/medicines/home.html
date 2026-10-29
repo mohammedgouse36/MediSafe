@@ -1,0 +1,452 @@
+```html
+{% extends "medicines/base.html" %}
+
+{% block title %}MediSafe — Smarter Medicine Management{% endblock %}
+
+{% block content %}
+
+<!-- ==================== HERO SECTION ==================== -->
+<section class="hero">
+    <div class="container hero-grid">
+
+        <div class="hero-content">
+            <span class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                SMARTER HEALTHCARE STARTS HERE
+            </span>
+
+            <h1>
+                Your medicines.<br>
+                Your health.<br>
+                <span class="highlight">Under control.</span>
+            </h1>
+
+            <p class="hero-description">
+                Never lose track of a medicine again. Organize your
+                household medicine inventory, stay aware of expiry
+                dates, and make more responsible healthcare choices.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/register/" class="btn btn-primary btn-lg">
+                    Get started for free
+                    <span aria-hidden="true">↗</span>
+                </a>
+
+                <a href="#how-it-works" class="btn btn-outline btn-lg">
+                    Discover how it works
+                    <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+
+            <div class="hero-trust">
+                <div class="trust-item">
+                    <span class="trust-check" aria-hidden="true">✓</span>
+                    Simple medicine tracking
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-check" aria-hidden="true">✓</span>
+                    Expiry awareness
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-check" aria-hidden="true">✓</span>
+                    Responsible disposal
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard preview -->
+        <div class="hero-visual" aria-label="Illustrative medicine dashboard preview">
+
+            <div class="dashboard-preview">
+
+                <div class="preview-header">
+                    <div>
+                        <div class="preview-title">Your medicine cabinet</div>
+                        <div class="preview-subtitle">A quick look at your inventory</div>
+                    </div>
+
+                    <div class="preview-avatar" aria-hidden="true">M</div>
+                </div>
+
+                <div class="preview-stats">
+
+                    <div class="preview-stat stat-green">
+                        <span class="preview-stat-label">Total medicines</span>
+                        <span class="preview-stat-value">24</span>
+                    </div>
+
+                    <div class="preview-stat stat-orange">
+                        <span class="preview-stat-label">Near expiry</span>
+                        <span class="preview-stat-value">03</span>
+                    </div>
+
+                    <div class="preview-stat stat-red">
+                        <span class="preview-stat-label">Expired</span>
+                        <span class="preview-stat-value">01</span>
+                    </div>
+
+                </div>
+
+                <div class="preview-list">
+
+                    <div class="preview-list-heading">
+                        <span>Expiry overview</span>
+                        <span>Illustrative data</span>
+                    </div>
+
+                    <div class="medicine-row">
+                        <div class="medicine-icon" aria-hidden="true">💊</div>
+
+                        <div class="medicine-info">
+                            <strong>Vitamin C tablets</strong>
+                            <small>Expiry: 15 Nov 2026</small>
+                        </div>
+
+                        <span class="expiry-badge expiry-warning">
+                            Check soon
+                        </span>
+                    </div>
+
+                    <div class="medicine-row">
+                        <div class="medicine-icon" aria-hidden="true">🧴</div>
+
+                        <div class="medicine-info">
+                            <strong>Cough syrup</strong>
+                            <small>Expiry: 05 Nov 2026</small>
+                        </div>
+
+                        <span class="expiry-badge expiry-danger">
+                            Expiring soon
+                        </span>
+                    </div>
+
+                    <div class="medicine-row">
+                        <div class="medicine-icon" aria-hidden="true">💊</div>
+
+                        <div class="medicine-info">
+                            <strong>First-aid tablets</strong>
+                            <small>Expiry: 20 Aug 2027</small>
+                        </div>
+
+                        <span class="expiry-badge expiry-safe">
+                            In date
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="floating-note">
+                <div class="floating-note-icon" aria-hidden="true">🔔</div>
+
+                <div>
+                    <strong>Stay informed</strong>
+                    <small>Keep an eye on expiry dates</small>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ==================== TRUST STRIP ==================== -->
+<section class="trust-strip" aria-label="MediSafe benefits">
+    <div class="container trust-strip-inner">
+
+        <span class="trust-strip-label">Designed for everyday care</span>
+
+        <div class="trust-strip-item">
+            <span aria-hidden="true">✳</span>
+            Organized inventory
+        </div>
+
+        <div class="trust-strip-item">
+            <span aria-hidden="true">◷</span>
+            Expiry awareness
+        </div>
+
+        <div class="trust-strip-item">
+            <span aria-hidden="true">♻</span>
+            Less medicine waste
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ==================== FEATURES ==================== -->
+<section class="section" id="features">
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                EVERYTHING IN ONE PLACE
+            </span>
+
+            <h2>
+                A smarter way to care<br>
+                for your <span class="text-primary">medicines.</span>
+            </h2>
+
+            <p>
+                Keep your household medicine inventory organized with
+                tools designed to make everyday medicine management easier.
+            </p>
+        </div>
+
+        <div class="features-grid">
+
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">▤</div>
+
+                <h3>Medicine inventory</h3>
+
+                <p>
+                    Keep medicine names, quantities, and expiry dates
+                    organized in one convenient place.
+                </p>
+
+                <a href="/register/" class="feature-link">
+                    Get organized <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon icon-orange" aria-hidden="true">◷</div>
+
+                <h3>Expiry awareness</h3>
+
+                <p>
+                    Identify medicines approaching their expiry dates
+                    and know which items need your attention.
+                </p>
+
+                <a href="/register/" class="feature-link">
+                    Stay informed <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon icon-blue" aria-hidden="true">♧</div>
+
+                <h3>Medicine reminders</h3>
+
+                <p>
+                    Support timely follow-up with reminders when the
+                    notification functionality is configured.
+                </p>
+
+                <a href="/register/" class="feature-link">
+                    Explore MediSafe <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon icon-purple" aria-hidden="true">▥</div>
+
+                <h3>Useful insights</h3>
+
+                <p>
+                    Understand your inventory through clear summaries
+                    and analytics as those features become available.
+                </p>
+
+                <a href="/register/" class="feature-link">
+                    View the benefits <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">♻</div>
+
+                <h3>Responsible disposal</h3>
+
+                <p>
+                    Learn about safer ways to handle unwanted or
+                    expired medicines and reduce unnecessary waste.
+                </p>
+
+                <a href="#about" class="feature-link">
+                    Learn our mission <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon icon-orange" aria-hidden="true">⌕</div>
+
+                <h3>Simple to navigate</h3>
+
+                <p>
+                    Find your medicines through a clear, accessible
+                    interface designed for everyday household use.
+                </p>
+
+                <a href="#how-it-works" class="feature-link">
+                    See how it works <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ==================== HOW IT WORKS ==================== -->
+<section class="section section-soft" id="how-it-works">
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                THREE SIMPLE STEPS
+            </span>
+
+            <h2>
+                Better medicine management,<br>
+                <span class="text-primary">made simple.</span>
+            </h2>
+
+            <p>
+                Start organizing your medicine cabinet with a straightforward
+                process designed around your household's needs.
+            </p>
+        </div>
+
+        <div class="steps-grid">
+
+            <article class="step-card">
+                <div class="step-number">01</div>
+
+                <h3>Add your medicines</h3>
+
+                <p>
+                    Record medicine names, quantities, and expiry dates
+                    to build an organized inventory.
+                </p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-number">02</div>
+
+                <h3>Keep track</h3>
+
+                <p>
+                    Review your inventory and identify medicines that
+                    need attention as expiry dates approach.
+                </p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-number">03</div>
+
+                <h3>Make informed choices</h3>
+
+                <p>
+                    Follow appropriate medicine-handling guidance
+                    and reduce avoidable pharmaceutical waste.
+                </p>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ==================== OUR MISSION ==================== -->
+<section class="section" id="about">
+    <div class="container">
+
+        <div class="mission-panel">
+
+            <div class="mission-content">
+                <span class="eyebrow">
+                    OUR PURPOSE
+                </span>
+
+                <h2>
+                    Healthier households.<br>
+                    A more responsible future.
+                </h2>
+
+                <p>
+                    MediSafe is designed to encourage better medicine
+                    management, support awareness of expiry dates, and
+                    reduce unnecessary pharmaceutical waste.
+                </p>
+
+                <p style="margin-top: 15px;">
+                    Our project aligns with UN Sustainable Development
+                    Goals 3 — Good Health and Well-Being — and
+                    12 — Responsible Consumption and Production.
+                </p>
+
+                <a href="/register/" class="btn btn-white btn-lg"
+                   style="margin-top: 26px;">
+                    Join MediSafe <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+
+            <div class="mission-visual">
+
+                <div class="mission-stat">
+                    <strong>SDG 3</strong>
+                    <span>Good Health and Well-Being</span>
+                </div>
+
+                <div class="mission-stat">
+                    <strong>SDG 12</strong>
+                    <span>Responsible Consumption</span>
+                </div>
+
+                <div class="mission-stat">
+                    <strong>Track</strong>
+                    <span>Organize medicine inventory</span>
+                </div>
+
+                <div class="mission-stat">
+                    <strong>Reduce</strong>
+                    <span>Unnecessary medicine waste</span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ==================== CALL TO ACTION ==================== -->
+<section class="cta-section">
+    <div class="container">
+
+        <div class="cta-panel">
+            <span class="eyebrow">
+                TAKE THE FIRST STEP
+            </span>
+
+            <h2>
+                Make your medicine cabinet<br>
+                <span class="text-primary">work smarter.</span>
+            </h2>
+
+            <p>
+                Bring organization and expiry awareness into your
+                everyday medicine management routine.
+            </p>
+
+            <a href="/register/" class="btn btn-primary btn-lg">
+                Get started with MediSafe
+                <span aria-hidden="true">↗</span>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+```
