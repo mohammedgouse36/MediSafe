@@ -1,0 +1,192 @@
+{% extends 'medicines/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | MediSafe{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div>
+            <h1>Medicine Dashboard</h1>
+            <p>Manage your medicines and track their expiry dates.</p>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="{% url 'add_medicine' %}" class="btn btn-primary">
+                + Add Medicine
+            </a>
+
+            <a href="{% url 'logout' %}" class="btn btn-primary">
+                Logout
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Statistics Cards -->
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Total Medicines</h3>
+            <h2>{{ total_medicines }}</h2>
+            <p>Medicines in inventory</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Expiring Soon</h3>
+            <h2>{{ expiring_soon }}</h2>
+            <p>Expiring within 30 days</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Expired Medicines</h3>
+            <h2>{{ expired_medicines }}</h2>
+            <p>Need immediate attention</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Safe Medicines</h3>
+            <h2>{{ safe_medicines }}</h2>
+            <p>Within expiry date</p>
+        </div>
+
+    </div>
+
+
+    <!-- Medicine Inventory -->
+   <div class="inventory-section" id="medicine-inventory">
+
+    <div class="section-heading">
+        <div>
+            <h2>Medicine Inventory</h2>
+            <p>All your medicines in one place</p>
+        </div>
+    </div>
+<div class="inventory-controls">
+    <input
+        type="text"
+        id="medicineSearch"
+        placeholder="Search medicine..."
+    >
+
+    <select id="statusFilter">
+        <option value="all">All Medicines</option>
+        <option value="safe">Safe</option>
+        <option value="expiring soon">Expiring Soon</option>
+        <option value="expired">Expired</option>
+    </select>
+</div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Description</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for medicine in medicines %}
+                <tr>
+                    <td>{{ medicine.name }}</td>
+                    <td>{{ medicine.category }}</td>
+                    <td>
+    {{ medicine.quantity|floatformat:"-2" }} {{ medicine.unit }}
+</td>
+                    <td>{{ medicine.description|default:"—" }}</td>
+                    <td>{{ medicine.expiry_date|date:"d M Y" }}</td>
+
+                    <td>
+                        {% if medicine.expiry_date < today %}
+                            <span class="status-expired">Expired</span>
+                        {% elif medicine.expiry_date <= warning_date %}
+                            <span class="status-warning">Expiring Soon</span>
+                        {% else %}
+                            <span class="status-safe">Safe</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+    <a href="{% url 'edit_medicine' medicine.id %}"
+       class="btn btn-primary">Edit</a>
+
+    <form method="POST"
+          action="{% url 'delete_medicine' medicine.id %}"
+          style="display:inline;"
+          onsubmit="return confirm('Delete this medicine?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+            Delete
+        </button>
+    </form>
+
+    <form method="POST"
+          action="{% url 'mark_as_taken' medicine.id %}"
+          style="display:inline;">
+        {% csrf_token %}
+        <button type="submit"
+                class="btn btn-primary"
+                {% if medicine.quantity == 0 %}disabled{% endif %}>
+            Mark as Taken
+        </button>
+    </form>
+</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center;">
+                        No medicines added yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("medicineSearch");
+    const statusFilter = document.getElementById("statusFilter");
+
+    if (!searchInput || !statusFilter) return;
+
+    const tableRows = document.querySelectorAll(
+        "#medicine-inventory tbody tr"
+    );
+
+    function filterMedicines() {
+        const searchValue = searchInput.value.toLowerCase();
+        const selectedStatus = statusFilter.value.toLowerCase();
+
+        tableRows.forEach(row => {
+            const name = row.cells[0]?.textContent.toLowerCase() || "";
+            const status = row.cells[5]?.textContent.toLowerCase().trim() || "";
+
+            const matchesSearch = name.includes(searchValue);
+            const matchesStatus =
+                selectedStatus === "all" || status.includes(selectedStatus);
+
+            row.style.display =
+                matchesSearch && matchesStatus ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener("input", filterMedicines);
+    statusFilter.addEventListener("change", filterMedicines);
+});
+</script>
+
+{% endblock %}

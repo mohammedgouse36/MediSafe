@@ -1,4 +1,4 @@
-```html
+
 {% extends "medicines/base.html" %}
 
 {% block title %}MediSafe — Smarter Medicine Management{% endblock %}
@@ -58,98 +58,120 @@
         </div>
 
         <!-- Dashboard preview -->
-        <div class="hero-visual" aria-label="Illustrative medicine dashboard preview">
+<div class="hero-visual">
 
-            <div class="dashboard-preview">
+    <a href="{% url 'dashboard' %}" class="dashboard-preview">
 
-                <div class="preview-header">
-                    <div>
-                        <div class="preview-title">Your medicine cabinet</div>
-                        <div class="preview-subtitle">A quick look at your inventory</div>
-                    </div>
-
-                    <div class="preview-avatar" aria-hidden="true">M</div>
-                </div>
-
-                <div class="preview-stats">
-
-                    <div class="preview-stat stat-green">
-                        <span class="preview-stat-label">Total medicines</span>
-                        <span class="preview-stat-value">24</span>
-                    </div>
-
-                    <div class="preview-stat stat-orange">
-                        <span class="preview-stat-label">Near expiry</span>
-                        <span class="preview-stat-value">03</span>
-                    </div>
-
-                    <div class="preview-stat stat-red">
-                        <span class="preview-stat-label">Expired</span>
-                        <span class="preview-stat-value">01</span>
-                    </div>
-
-                </div>
-
-                <div class="preview-list">
-
-                    <div class="preview-list-heading">
-                        <span>Expiry overview</span>
-                        <span>Illustrative data</span>
-                    </div>
-
-                    <div class="medicine-row">
-                        <div class="medicine-icon" aria-hidden="true">💊</div>
-
-                        <div class="medicine-info">
-                            <strong>Vitamin C tablets</strong>
-                            <small>Expiry: 15 Nov 2026</small>
-                        </div>
-
-                        <span class="expiry-badge expiry-warning">
-                            Check soon
-                        </span>
-                    </div>
-
-                    <div class="medicine-row">
-                        <div class="medicine-icon" aria-hidden="true">🧴</div>
-
-                        <div class="medicine-info">
-                            <strong>Cough syrup</strong>
-                            <small>Expiry: 05 Nov 2026</small>
-                        </div>
-
-                        <span class="expiry-badge expiry-danger">
-                            Expiring soon
-                        </span>
-                    </div>
-
-                    <div class="medicine-row">
-                        <div class="medicine-icon" aria-hidden="true">💊</div>
-
-                        <div class="medicine-info">
-                            <strong>First-aid tablets</strong>
-                            <small>Expiry: 20 Aug 2027</small>
-                        </div>
-
-                        <span class="expiry-badge expiry-safe">
-                            In date
-                        </span>
-                    </div>
-
+        <div class="preview-header">
+            <div>
+                <div class="preview-title">Your medicine cabinet</div>
+                <div class="preview-subtitle">
+                    {% if is_sample %}
+                        Sample inventory preview
+                    {% else %}
+                        Your live medicine inventory
+                    {% endif %}
                 </div>
             </div>
 
-            <div class="floating-note">
-                <div class="floating-note-icon" aria-hidden="true">🔔</div>
+            <div class="preview-avatar">M</div>
+        </div>
 
-                <div>
-                    <strong>Stay informed</strong>
-                    <small>Keep an eye on expiry dates</small>
-                </div>
+        <div class="preview-stats">
+
+            <div class="preview-stat stat-green">
+                <span class="preview-stat-label">Total medicines</span>
+                <span class="preview-stat-value">
+                    {{ total_medicines }}
+                </span>
+            </div>
+
+            <div class="preview-stat stat-orange">
+                <span class="preview-stat-label">Near expiry</span>
+                <span class="preview-stat-value">
+                    {{ expiring_soon }}
+                </span>
+            </div>
+
+            <div class="preview-stat stat-red">
+                <span class="preview-stat-label">Expired</span>
+                <span class="preview-stat-value">
+                    {{ expired_medicines }}
+                </span>
             </div>
 
         </div>
+
+        <div class="preview-list">
+
+            <div class="preview-list-heading">
+                <span>Medicine overview</span>
+                <span>
+                    {% if is_sample %}Sample data{% else %}Live data{% endif %}
+                </span>
+            </div>
+
+            {% for medicine in preview_medicines %}
+
+            <div class="medicine-row">
+
+                <div class="medicine-icon">💊</div>
+
+                <div class="medicine-info">
+                    <strong>{{ medicine.name }}</strong>
+                    <small>
+                        {{ medicine.quantity|floatformat:"-2" }}
+                        {{ medicine.unit }} available
+                    </small>
+                    <small>
+                        Expiry: {{ medicine.expiry_date|date:"d M Y" }}
+                    </small>
+                </div>
+
+                {% if medicine.expiry_date < today %}
+                    <span class="expiry-badge expiry-danger">
+                        Expired
+                    </span>
+
+                {% elif medicine.expiry_date <= warning_date %}
+                    <span class="expiry-badge expiry-warning">
+                        Expiring soon
+                    </span>
+
+                {% else %}
+                    <span class="expiry-badge expiry-safe">
+                        Safe
+                    </span>
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <div class="medicine-row">
+                <div class="medicine-icon">💊</div>
+                <div class="medicine-info">
+                    <strong>No medicines added yet</strong>
+                    <small>Start building your inventory!</small>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </a>
+
+    <div class="floating-note">
+        <div class="floating-note-icon">🔔</div>
+
+        <div class="floating-note-content">
+            <strong>Stay informed</strong>
+            <small>Keep an eye on expiry dates</small>
+        </div>
     </div>
+
+</div>
 </section>
 
 
@@ -449,4 +471,4 @@
 </section>
 
 {% endblock %}
-```
+

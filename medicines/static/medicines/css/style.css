@@ -477,7 +477,7 @@ p {
     border: 1px solid rgba(220, 235, 227, 0.9);
     border-radius: 25px;
     box-shadow: 0 30px 80px rgba(27, 72, 55, 0.12);
-    transform: rotate(1deg);
+    transform: none;
 }
 
 .preview-header {
@@ -1612,4 +1612,131 @@ p {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+/* Straighten Medicine Cabinet Preview */
+
+.hero-visual {
+    perspective: none;
+}
+
+.dashboard-preview {
+    transform: none !important;
+    rotate: none !important;
+}
+/* Fix clickable Medicine Cabinet Preview */
+
+.dashboard-preview {
+    display: block;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+    transform: none !important;
+    rotate: none !important;
+    cursor: pointer;
+}
+
+.dashboard-preview:hover {
+    color: inherit;
+}
+.floating-note {
+    position: absolute;
+    right: -22px;
+    bottom: 28px;
+    width: max-content;
+    max-width: 280px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    animation: float 4s ease-in-out infinite;
+}
+
+.floating-note-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.floating-note-content strong {
+    font-size: 12px;
+}
+
+.floating-note-content small {
+    color: var(--text-muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+/* Medicine Inventory Table */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dce5e1;
+    border-radius: 10px;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.table-container th,
+.table-container td {
+    padding: 16px 18px;
+    text-align: left;
+    border: 1px solid #dce5e1;
+}
+
+.table-container th {
+    background-color: #eaf5ef;
+    color: #174d38;
+    font-weight: 600;
+}
+
+.table-container tbody tr:nth-child(even) {
+    background-color: #f8fbf9;
+}
+
+.table-container tbody tr:hover {
+    background-color: #eef7f1;
+}
+
+.table-container td {
+    color: #344b40;
+    vertical-align: middle;
+}
+.inventory-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.inventory-controls input,
+.inventory-controls select {
+    padding: 12px 15px;
+    border: 1px solid #dce5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.inventory-controls input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.inventory-controls select {
+    min-width: 170px;
+}
+.floating-note {
+    position: static !important;
+    display: flex;
+    width: fit-content;
+    margin: 20px 0 0 auto;
+    transform: none !important;
 }
