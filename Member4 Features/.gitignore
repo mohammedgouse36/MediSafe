@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Django local database
+db.sqlite3
+
+# Environment variables and secrets
+.env
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Protect all database backups and exports
+*.sqlite3
+db_backup_*.sqlite3
+medisafe_data.json

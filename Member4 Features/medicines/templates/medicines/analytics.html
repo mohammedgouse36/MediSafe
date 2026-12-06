@@ -1,0 +1,45 @@
+{% extends "medicines/base.html" %}
+{% block title %}Medicine Analytics | MediSafe{% endblock %}
+{% block content %}
+<section class="container" style="padding:48px 20px;max-width:1100px">
+  <h1>Medicine & waste analytics</h1>
+  <p>Statistics are based on your medicines and disposal records.</p>
+  <div id="analytics-status" role="status">Loading your statistics…</div>
+  <div id="analytics-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0"></div>
+  <h2>Monthly disposed quantity</h2>
+  <canvas id="wasteChart" aria-label="Monthly disposed medicine quantity chart"></canvas>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(async function () {
+  const status = document.getElementById("analytics-status");
+  try {
+    const response = await fetch("{% url 'analytics_data' %}", {headers: {"X-Requested-With": "XMLHttpRequest"}});
+    if (!response.ok) throw new Error("Could not load analytics.");
+    const data = await response.json();
+    const cards = [
+      ["Total medicines", data.total_medicines],
+      ["Active medicines", data.active_medicines],
+      ["Expiring soon", data.expiring_medicines],
+      ["Expired medicines", data.expired_medicines],
+      ["Disposal records", data.medicines_disposed],
+      ["Quantity disposed", data.quantity_wasted]
+    ];
+    document.getElementById("analytics-cards").innerHTML = cards.map(([label, value]) =>
+      `<article style="padding:18px;border:1px solid #ddd;border-radius:12px"><strong style="font-size:26px">${value}</strong><p>${label}</p></article>`
+    ).join("");
+    const rows = data.monthly_disposal || [];
+    new Chart(document.getElementById("wasteChart"), {
+      type: "bar",
+      data: {labels: rows.map(x => x.month), datasets: [{label: "Quantity disposed", data: rows.map(x => x.quantity)}]},
+      options: {responsive: true, scales: {y: {beginAtZero: true}}}
+    });
+    status.textContent = "Statistics updated.";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+})();
+</script>
+{% endblock %}

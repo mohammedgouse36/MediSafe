@@ -1,0 +1,82 @@
+{% extends 'medicines/base.html' %}
+
+{% block title %}Edit Medicine | MediSafe{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="auth-card">
+        <h1>Edit Medicine ✏️</h1>
+        <p>Update your medicine details.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Medicine Name</label>
+                <input class="form-control" type="text"
+                       name="name" value="{{ medicine.name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select class="form-control" name="category" required>
+                    {% for value, label in medicine.CATEGORY_CHOICES %}
+                    <option value="{{ value }}"
+                    {% if medicine.category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Measurement Unit</label>
+                <select class="form-control" name="unit" required>
+                    <option value="tablets" {% if medicine.unit == "tablets" %}selected{% endif %}>Tablets</option>
+                    <option value="capsules" {% if medicine.unit == "capsules" %}selected{% endif %}>Capsules</option>
+                    <option value="ml" {% if medicine.unit == "ml" %}selected{% endif %}>Millilitres (ml)</option>
+                    <option value="units" {% if medicine.unit == "units" %}selected{% endif %}>Units</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Available Quantity</label>
+                <input class="form-control" type="number"
+                       name="quantity" step="0.01" min="0"
+                       value="{{ medicine.quantity }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Daily Dose</label>
+                <input class="form-control" type="number"
+                       name="daily_dose" step="0.01" min="0.01"
+                       value="{{ medicine.daily_dose }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Expiry Date</label>
+                <input class="form-control" type="date"
+                       name="expiry_date"
+                       value="{{ medicine.expiry_date|date:'Y-m-d' }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea class="form-control"
+                          name="description">{{ medicine.description }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Update Medicine
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

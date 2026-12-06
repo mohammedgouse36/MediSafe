@@ -1,0 +1,31 @@
+{% extends "medicines/base.html" %}
+{% block title %}Safe Disposal | MediSafe{% endblock %}
+{% block content %}
+<section class="container" style="padding:48px 20px;max-width:1050px">
+  <h1>Medicine disposal</h1>
+  <p>Record medicines you have disposed of and review general safety guidance.</p>
+  <div style="background:#fff7e6;padding:18px;border-radius:12px;margin:20px 0">
+    <h2>Safe disposal guidance</h2>
+    <ul>{% for item in guidance %}<li style="margin:8px 0">{{ item }}</li>{% endfor %}</ul>
+    <p><strong>Important:</strong> This is general information, not product-specific advice. Ask a pharmacist or your local health/waste authority about the correct method for your medicine.</p>
+  </div>
+  <h2>Your medicines</h2>
+  {% for medicine in medicines %}
+  <article style="border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0">
+    <h3>{{ medicine.name }}</h3>
+    <p>Expired: {{ medicine.expiry_date }} · Available: {{ medicine.quantity }} {{ medicine.unit }}</p>
+    <form method="post" action="{% url 'mark_medicine_disposed' medicine.id %}">
+      {% csrf_token %}
+      <label>Quantity disposed <input type="number" step="0.01" min="0.01" max="{{ medicine.quantity }}" name="quantity" value="{{ medicine.quantity }}" required></label>
+      <label>Reason <select name="reason"><option value="expired">Expired</option><option value="unneeded">No longer needed</option><option value="damaged">Damaged</option><option value="other">Other</option></select></label>
+      <label>Notes <input type="text" name="notes" maxlength="1000"></label>
+      <button type="submit" class="btn btn-primary">Record disposal</button>
+    </form>
+  </article>
+  {% empty %}<p>No expired, undisposed medicines are currently listed.</p>{% endfor %}
+  <h2>Disposal history</h2>
+  {% for record in history %}
+    <p>{{ record.medicine_name }} — {{ record.quantity }} {{ record.unit }} · {{ record.get_reason_display }} · {{ record.disposed_at|date:"d M Y" }}</p>
+  {% empty %}<p>No disposal records yet.</p>{% endfor %}
+</section>
+{% endblock %}

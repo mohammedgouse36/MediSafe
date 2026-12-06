@@ -1,0 +1,36 @@
+{% extends "medicines/base.html" %}
+{% block title %}Scan Medicine Package | MediSafe{% endblock %}
+{% block content %}
+<section class="container" style="padding:48px 20px;max-width:850px">
+  <h1>Scan medicine package</h1>
+  <p>Upload a clear JPG, PNG or WEBP image (maximum 5 MB). OCR suggestions can be wrong.</p>
+  <form method="post" enctype="multipart/form-data" style="padding:20px;border:1px solid #ddd;border-radius:12px">
+    {% csrf_token %}
+    <label for="package_image">Medicine package image</label>
+    <input id="package_image" type="file" name="package_image" accept="image/jpeg,image/png,image/webp" required>
+    <button class="btn btn-primary" type="submit">Extract text</button>
+  </form>
+  {% if review %}
+  <hr>
+  <h2>Review extracted information</h2>
+  <p><strong>Do not save without checking the package yourself.</strong> Every field below is editable.</p>
+  <details><summary>Show OCR text</summary><pre style="white-space:pre-wrap">{{ ocr_text }}</pre></details>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm">
+    <label>Medicine name <input name="name" maxlength="100" value="{{ suggested_name }}" required></label>
+    <label>Expiry date <input type="date" name="expiry_date" value="{{ suggested_expiry }}" required></label>
+    <label>Batch number (optional) <input name="batch_number" value="{{ suggested_batch }}"></label>
+    <label>Category
+      <select name="category"><option>Other</option><option>Tablet</option><option>Syrup</option><option>Capsule</option><option>Injection</option></select>
+    </label>
+    <label>Unit
+      <select name="unit"><option value="units">Units</option><option value="tablets">Tablets</option><option value="capsules">Capsules</option><option value="ml">ml</option></select>
+    </label>
+    <label>Quantity <input type="number" name="quantity" step="0.01" min="0.01" value="1" required></label>
+    <button class="btn btn-primary" type="submit">Confirm and save medicine</button>
+  </form>
+  {% endif %}
+  <p><strong>OCR availability:</strong> Install the optional OCR dependencies and the Tesseract application as described in the project README. You can still use the medicine form if OCR is unavailable.</p>
+</section>
+{% endblock %}
