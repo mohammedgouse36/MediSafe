@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard – MediSafe{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Inventory Dashboard</h2>
+    <p class="text-muted small mb-0">
+      Welcome back, <strong>{{ current_user.full_name|default:current_user.username }}</strong>. Live shelf-life and stock overview from your MongoDB inventory.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/medicines/add/" class="btn btn-medisafe">
+      <i class="bi bi-plus-circle me-1"></i> Add Medicine
+    </a>
+    <a href="/consumption/track/" class="btn btn-outline-medisafe">
+      <i class="bi bi-clipboard2-pulse me-1"></i> Record Consumption
+    </a>
+    <a href="/medicines/" class="btn btn-outline-secondary">
+      <i class="bi bi-box-seam me-1"></i> Full Inventory
+    </a>
+  </div>
+</div>
+
+<div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2">
+    <div class="ms-card ms-kpi-card p-3 h-100">
+      <div class="kpi-label">Total Medicines</div>
+      <div class="kpi-value mt-1" id="kpi-total-medicines">—</div>
+      <div class="small text-muted mt-1">All tracked batches</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="ms-card ms-kpi-card kpi-success p-3 h-100">
+      <div class="kpi-label">Active Usable</div>
+      <div class="kpi-value mt-1 text-success" id="kpi-active-medicines">—</div>
+      <div class="small text-muted mt-1">In-stock &amp; unexpired</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="ms-card ms-kpi-card kpi-danger p-3 h-100">
+      <div class="kpi-label">Expired</div>
+      <div class="kpi-value mt-1 text-danger" id="kpi-expired-medicines">—</div>
+      <a href="/medicines/?status=expired" class="small text-danger text-decoration-none">View expired &rarr;</a>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="ms-card ms-kpi-card kpi-critical p-3 h-100">
+      <div class="kpi-label">Critical (&le;{{ thresholds.critical_days }}d)</div>
+      <div class="kpi-value mt-1" style="color: #ea580c;" id="kpi-critical-medicines">—</div>
+      <a href="/medicines/?status=critical" class="small text-decoration-none" style="color: #ea580c;">Inspect urgent &rarr;</a>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="ms-card ms-kpi-card kpi-warning p-3 h-100">
+      <div class="kpi-label">Expiring Soon</div>
+      <div class="kpi-value mt-1 text-warning" id="kpi-soon-medicines">—</div>
+      <a href="/medicines/?status=expiring_soon" class="small text-warning-emphasis text-decoration-none">Within {{ thresholds.soon_days }}d &rarr;</a>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="ms-card ms-kpi-card p-3 h-100">
+      <div class="kpi-label">Available Units</div>
+      <div class="kpi-value mt-1" id="kpi-available-inventory">—</div>
+      <div class="small text-muted mt-1">Usable stock total</div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js Visualizations -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="ms-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-pie-chart-fill text-primary me-1"></i> Expiry Status Distribution
+        </h6>
+        <a href="/expiry/" class="small text-decoration-none">Expiry Monitor &rarr;</a>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="expiryDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="ms-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-bar-chart-fill text-primary me-1"></i> Medicines by Category
+        </h6>
+        <span class="small text-muted">Batch counts</span>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="categoryDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Priority Alerts & Recent Activity -->
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="ms-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-exclamation-diamond-fill text-danger me-1"></i> Priority Alerts
+        </h6>
+        <a href="/notifications/" class="small text-decoration-none">All Alerts &rarr;</a>
+      </div>
+      <div id="dashboard-alerts-list">
+        <div class="text-muted small py-3 text-center">Loading alerts...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ms-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-plus-square-fill text-success me-1"></i> Recent Additions
+        </h6>
+        <a href="/medicines/" class="small text-decoration-none">View All &rarr;</a>
+      </div>
+      <div id="dashboard-recent-additions">
+        <div class="text-muted small py-3 text-center">Loading recent additions...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ms-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-clock-history text-info me-1"></i> Recent Consumption
+        </h6>
+        <a href="/consumption/history/" class="small text-decoration-none">History &rarr;</a>
+      </div>
+      <div id="dashboard-recent-consumption">
+        <div class="text-muted small py-3 text-center">Loading consumption activity...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

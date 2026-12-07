@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inventory Alerts & Notifications – MediSafe{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Inventory Alerts &amp; Notifications</h2>
+    <p class="text-muted small mb-0">
+      Automated alerts for expired medicines, approaching expiry dates, and low-stock items.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <div class="form-check form-switch align-self-center me-2">
+      <input class="form-check-input" type="checkbox" id="unreadOnlySwitch" />
+      <label class="form-check-label small fw-semibold" for="unreadOnlySwitch">Unread only</label>
+    </div>
+    <button type="button" class="btn btn-outline-medisafe btn-sm" id="markAllReadBtn">
+      <i class="bi bi-check2-all me-1"></i> Mark All as Read
+    </button>
+  </div>
+</div>
+
+<div id="notificationsContainer" class="d-flex flex-column gap-3">
+  <div class="ms-card p-5 text-center text-muted">
+    <span class="spinner-border spinner-border-sm me-2"></span>Loading alerts...
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/notifications.js' %}"></script>
+{% endblock %}

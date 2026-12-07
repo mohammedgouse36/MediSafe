@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Medicine – MediSafe{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="fw-bold mb-1">Add New Medicine</h2>
+        <p class="text-muted small mb-0">Enter batch details, stock quantity, and expiry date.</p>
+      </div>
+      <a href="/medicines/" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Inventory
+      </a>
+    </div>
+
+    <div class="ms-card p-4 p-md-5">
+      <form id="medicineForm" data-mode="create" novalidate>
+        <div class="alert alert-danger d-none" role="alert" data-form-alert></div>
+
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label for="medName" class="form-label fw-semibold">
+              Medicine Name <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="medName"
+              name="name"
+              placeholder="e.g., Paracetamol 500mg"
+              required
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medCategory" class="form-label fw-semibold">
+              Category <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="medCategory" name="category" required>
+              {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medQuantity" class="form-label fw-semibold">
+              Available Quantity <span class="text-danger">*</span>
+            </label>
+            <input
+              type="number"
+              step="any"
+              min="0"
+              class="form-control"
+              id="medQuantity"
+              name="quantity"
+              placeholder="e.g., 20"
+              required
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medUnit" class="form-label fw-semibold">
+              Unit <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="medUnit" name="unit" required>
+              {% for u in units %}
+              <option value="{{ u }}">{{ u }}</option>
+              {% endfor %}
+            </select>
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medDailyDose" class="form-label fw-semibold">Daily Dose (Optional)</label>
+            <input
+              type="number"
+              step="any"
+              min="0"
+              class="form-control"
+              id="medDailyDose"
+              name="daily_dose"
+              placeholder="e.g., 2"
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medPurchaseDate" class="form-label fw-semibold">Purchase Date</label>
+            <input
+              type="date"
+              class="form-control"
+              id="medPurchaseDate"
+              name="purchase_date"
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medExpiryDate" class="form-label fw-semibold">
+              Expiry Date <span class="text-danger">*</span>
+            </label>
+            <input
+              type="date"
+              class="form-control"
+              id="medExpiryDate"
+              name="expiry_date"
+              required
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="medBatch" class="form-label fw-semibold">Batch Number</label>
+            <input
+              type="text"
+              class="form-control"
+              id="medBatch"
+              name="batch_number"
+              placeholder="e.g., BN-2026-A1"
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-12">
+            <label for="medDescription" class="form-label fw-semibold">Notes / Usage Instructions</label>
+            <textarea
+              class="form-control"
+              id="medDescription"
+              name="description"
+              rows="3"
+              placeholder="Dosage notes, storage requirements, or prescription reference..."
+            ></textarea>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <a href="/medicines/" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-medisafe px-4">
+            <i class="bi bi-check-lg me-1"></i> Save Medicine
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/medicine_form.js' %}"></script>
+{% endblock %}

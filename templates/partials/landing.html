@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}MediSafe – Smart Medicine Inventory & Expiry Management{% endblock %}
+
+{% block content %}
+<section class="hero-section shadow-sm mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge bg-info text-dark mb-3 px-3 py-2 fw-semibold">
+        <i class="bi bi-shield-check me-1"></i> Smart Healthcare Inventory Platform
+      </span>
+      <h1 class="display-5 fw-bold mb-3">
+        Prevent Medicine Wastage with Real-Time Expiry &amp; Stock Intelligence
+      </h1>
+      <p class="lead text-light opacity-75 mb-4">
+        MediSafe helps households and small medical inventory managers organize medicine batches,
+        calculate remaining shelf life automatically, track daily consumption, and receive timely
+        alerts before medicines expire or run out.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        {% if current_user %}
+        <a href="/dashboard/" class="btn btn-medisafe btn-lg px-4">
+          <i class="bi bi-speedometer2 me-2"></i> Open Your Dashboard
+        </a>
+        <a href="/medicines/add/" class="btn btn-outline-light btn-lg px-4">
+          <i class="bi bi-plus-circle me-2"></i> Add Medicine
+        </a>
+        {% else %}
+        <a href="/register/" class="btn btn-medisafe btn-lg px-4">
+          <i class="bi bi-person-plus me-2"></i> Create Free Account
+        </a>
+        <a href="/login/" class="btn btn-outline-light btn-lg px-4">
+          <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="bg-white text-dark rounded-4 p-4 shadow">
+        <h6 class="text-uppercase text-muted fw-bold small mb-3">
+          Automated Expiry Classification Engine
+        </h6>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="badge-status badge-status-safe">
+            <i class="bi bi-check-circle-fill"></i> Safe
+          </span>
+          <span class="small fw-semibold">&gt; {{ thresholds.soon_days }} days remaining</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="badge-status badge-status-expiring_soon">
+            <i class="bi bi-clock-history"></i> Expiring Soon
+          </span>
+          <span class="small fw-semibold">
+            {{ thresholds.critical_days|add:1 }}&ndash;{{ thresholds.soon_days }} days remaining
+          </span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="badge-status badge-status-critical">
+            <i class="bi bi-exclamation-triangle-fill"></i> Critical
+          </span>
+          <span class="small fw-semibold">0&ndash;{{ thresholds.critical_days }} days remaining</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center pt-2">
+          <span class="badge-status badge-status-expired">
+            <i class="bi bi-x-octagon-fill"></i> Expired
+          </span>
+          <span class="small text-danger fw-semibold">Blocked from usable stock</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="mb-5">
+  <div class="text-center mb-4">
+    <h2 class="fw-bold">Core Capabilities</h2>
+    <p class="text-muted">Engineered for accuracy, safety, and zero manual guesswork.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="ms-card p-4 h-100">
+        <div class="fs-2 text-primary mb-2"><i class="bi bi-hourglass-split"></i></div>
+        <h5 class="fw-bold">Dynamic Expiry Engine</h5>
+        <p class="text-muted small mb-0">
+          Remaining days and urgency badges are computed dynamically on every view so expired
+          medicines are immediately flagged and excluded from active usable stock.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ms-card p-4 h-100">
+        <div class="fs-2 text-success mb-2"><i class="bi bi-clipboard2-check"></i></div>
+        <h5 class="fw-bold">Atomic Consumption Tracking</h5>
+        <p class="text-muted small mb-0">
+          Record doses taken with automatic stock deduction, over-consumption prevention,
+          duplicate-request protection, and a complete audit log.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ms-card p-4 h-100">
+        <div class="fs-2 text-warning mb-2"><i class="bi bi-bell"></i></div>
+        <h5 class="fw-bold">Smart Inventory Alerts</h5>
+        <p class="text-muted small mb-0">
+          Proactively highlights expired batches, critical shelf-life windows, and low-stock
+          items needing timely replenishment.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sdgs" class="ms-card p-4 p-md-5">
+  <div class="mb-4">
+    <h3 class="fw-bold mb-1">UN Sustainable Development Goals (SDG) Alignment</h3>
+    <p class="text-muted small mb-0">
+      How MediSafe's software workflows directly support responsible healthcare and environmental stewardship.
+    </p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="border rounded-3 p-3 h-100">
+        <span class="badge bg-success mb-2">SDG 3 &bull; Good Health &amp; Well-being</span>
+        <p class="small text-muted mb-0">
+          Prevents accidental consumption of expired medications by blocking expired items from
+          active consumption and surfacing clear safety warnings.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="border rounded-3 p-3 h-100">
+        <span class="badge bg-warning text-dark mb-2">SDG 12 &bull; Responsible Consumption</span>
+        <p class="small text-muted mb-0">
+          Reduces preventable pharmaceutical waste through FIFO/FEFO expiry sorting, low-stock
+          visibility, and accurate dose tracking.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="border rounded-3 p-3 h-100">
+        <span class="badge bg-info text-dark mb-2">SDG 13 &bull; Climate Action</span>
+        <p class="small text-muted mb-0">
+          Minimizes unnecessary chemical disposal and manufacturing demand caused by unmonitored
+          medicine spoilage.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

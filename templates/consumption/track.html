@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Record Consumption – MediSafe{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Record Medicine Consumption</h2>
+    <p class="text-muted small mb-0">Log doses consumed and automatically deduct quantities from usable stock.</p>
+  </div>
+  <a href="/consumption/history/" class="btn btn-outline-secondary">
+    <i class="bi bi-clock-history me-1"></i> View Consumption History
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="ms-card p-4 p-md-5">
+      <form id="consumptionForm" data-preselected-id="{{ preselected_medicine_id }}" novalidate>
+        <div class="alert alert-danger d-none" role="alert" data-form-alert></div>
+
+        <div class="mb-3">
+          <label for="consMedicineSelect" class="form-label fw-semibold">
+            Select Usable Medicine <span class="text-danger">*</span>
+          </label>
+          <select class="form-select" id="consMedicineSelect" name="medicine_id" required>
+            <option value="">Loading available medicines...</option>
+          </select>
+          <div class="form-text" id="selectedStockHint">
+            Expired or zero-stock medicines are blocked from consumption.
+          </div>
+          <div class="invalid-feedback"></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="consQuantity" class="form-label fw-semibold">
+              Quantity Consumed <span class="text-danger">*</span>
+            </label>
+            <input
+              type="number"
+              step="any"
+              min="0.01"
+              class="form-control"
+              id="consQuantity"
+              name="quantity_consumed"
+              placeholder="e.g., 1"
+              required
+            />
+            <div class="invalid-feedback"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="consUnit" class="form-label fw-semibold">
+              Unit <span class="text-danger">*</span>
+            </label>
+            <select class="form-select" id="consUnit" name="unit" required>
+              {% for u in units %}
+              <option value="{{ u }}">{{ u }}</option>
+              {% endfor %}
+            </select>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="consNotes" class="form-label fw-semibold">Notes (Optional)</label>
+          <input
+            type="text"
+            class="form-control"
+            id="consNotes"
+            name="notes"
+            maxlength="300"
+            placeholder="e.g., Morning dose after meal"
+          />
+          <div class="invalid-feedback"></div>
+        </div>
+
+        <button type="submit" class="btn btn-medisafe w-100 py-2" id="submitConsumptionBtn">
+          <i class="bi bi-check2-circle me-1"></i> Record Consumption &amp; Update Stock
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Low-Stock Replenishment Panel -->
+  <div class="col-lg-5">
+    <div class="ms-card p-4 h-100">
+      <h5 class="fw-bold mb-1">
+        <i class="bi bi-exclamation-circle text-warning me-1"></i> Low-Stock Replenishment Watch
+      </h5>
+      <p class="text-muted small mb-3">
+        Active medicines with &le; {{ thresholds.low_stock }} units remaining.
+      </p>
+      <div id="lowStockWatchList">
+        <div class="text-muted small">Checking stock levels...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/consumption.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Medicine Inventory – MediSafe{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Medicine Inventory</h2>
+    <p class="text-muted small mb-0">Search, filter by category or expiry status, sort batches, and manage stock.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/consumption/track/" class="btn btn-outline-medisafe">
+      <i class="bi bi-clipboard2-pulse me-1"></i> Log Consumption
+    </a>
+    <a href="/medicines/add/" class="btn btn-medisafe">
+      <i class="bi bi-plus-circle me-1"></i> Add Medicine
+    </a>
+  </div>
+</div>
+
+<!-- Search, Filter & Sort Controls -->
+<div class="ms-card p-3 p-md-4 mb-4">
+  <form id="inventoryFilterForm" class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label for="filterSearch" class="form-label small fw-semibold">Search Medicine Name</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          id="filterSearch"
+          class="form-control"
+          placeholder="e.g., Paracetamol, Amoxicillin..."
+        />
+      </div>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label for="filterCategory" class="form-label small fw-semibold">Category</label>
+      <select id="filterCategory" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if initial_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label for="filterStatus" class="form-label small fw-semibold">Expiry Status</label>
+      <select id="filterStatus" class="form-select">
+        <option value="" {% if not initial_status %}selected{% endif %}>All Statuses</option>
+        <option value="expired" {% if initial_status == 'expired' %}selected{% endif %}>Expired</option>
+        <option value="critical" {% if initial_status == 'critical' %}selected{% endif %}>Critical</option>
+        <option value="expiring_soon" {% if initial_status == 'expiring_soon' %}selected{% endif %}>Expiring Soon</option>
+        <option value="safe" {% if initial_status == 'safe' %}selected{% endif %}>Safe</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label for="filterStock" class="form-label small fw-semibold">Stock Availability</label>
+      <select id="filterStock" class="form-select">
+        <option value="" {% if not initial_stock %}selected{% endif %}>All Stock Levels</option>
+        <option value="in_stock" {% if initial_stock == 'in_stock' %}selected{% endif %}>In Stock (&gt; 0)</option>
+        <option value="low_stock" {% if initial_stock == 'low_stock' %}selected{% endif %}>Low Stock (&le; {{ thresholds.low_stock }})</option>
+        <option value="out_of_stock" {% if initial_stock == 'out_of_stock' %}selected{% endif %}>Out of Stock (0)</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label for="filterSort" class="form-label small fw-semibold">Sort By</label>
+      <select id="filterSort" class="form-select">
+        <option value="expiry_date:asc" selected>Expiry Date (Earliest)</option>
+        <option value="expiry_date:desc">Expiry Date (Latest)</option>
+        <option value="name:asc">Name (A &rarr; Z)</option>
+        <option value="name:desc">Name (Z &rarr; A)</option>
+        <option value="quantity:asc">Quantity (Lowest)</option>
+        <option value="quantity:desc">Quantity (Highest)</option>
+      </select>
+    </div>
+
+    <div class="col-12 d-flex justify-content-between align-items-center pt-1">
+      <span class="small text-muted" id="inventoryCountLabel">Loading inventory...</span>
+      <button type="button" id="resetFiltersBtn" class="btn btn-sm btn-link text-decoration-none">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Responsive Inventory Table -->
+<div class="ms-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ms-table mb-0">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Category</th>
+          <th>Available Stock</th>
+          <th>Expiry Date</th>
+          <th>Shelf-Life Status</th>
+          <th>Batch #</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryTableBody">
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">
+            <span class="spinner-border spinner-border-sm me-2"></span>Loading your medicines...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/inventory.js' %}"></script>
+{% endblock %}

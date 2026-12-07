@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Expiry Monitoring – MediSafe{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Expiry Monitoring Center</h2>
+    <p class="text-muted small mb-0">
+      Real-time shelf-life breakdown (Critical &le; {{ thresholds.critical_days }} days &bull; Expiring Soon &le; {{ thresholds.soon_days }} days).
+    </p>
+  </div>
+  <a href="/medicines/add/" class="btn btn-medisafe">
+    <i class="bi bi-plus-circle me-1"></i> Add Medicine
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="ms-card ms-kpi-card kpi-danger p-3">
+      <div class="kpi-label">Expired (Unusable)</div>
+      <div class="kpi-value text-danger" id="exp-count-expired">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ms-card ms-kpi-card kpi-critical p-3">
+      <div class="kpi-label">Critical (0&ndash;{{ thresholds.critical_days }}d)</div>
+      <div class="kpi-value" style="color: #ea580c;" id="exp-count-critical">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ms-card ms-kpi-card kpi-warning p-3">
+      <div class="kpi-label">Expiring Soon (&le;{{ thresholds.soon_days }}d)</div>
+      <div class="kpi-value text-warning" id="exp-count-soon">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ms-card ms-kpi-card kpi-success p-3">
+      <div class="kpi-label">Safe (&gt;{{ thresholds.soon_days }}d)</div>
+      <div class="kpi-value text-success" id="exp-count-safe">0</div>
+    </div>
+  </div>
+</div>
+
+<div id="expiryMonitorSections" class="d-flex flex-column gap-4">
+  <div class="ms-card p-5 text-center text-muted">
+    <span class="spinner-border spinner-border-sm me-2"></span>Analyzing medicine shelf life...
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const { request, escapeHtml, renderStatusBadge, confirmAction, showToast } = window.MediSafeAPI;
+    const container = document.getElementById("expiryMonitorSections");
+
+    async function loadExpiryGroups() {
+      try {
+        const data = await request("/api/medicines/?sort_by=expiry_date&order=asc");
+        const groups = {
+          expired: [],
+          critical: [],
+          expiring_soon: [],
+          safe: [],
+        };
+
+        data.medicines.forEach((med) => {
+          const slug = med.status_slug || "safe";
+          if (groups[slug]) {
+            groups[slug].push(med);
+          } else {
+            groups.safe.push(med);
+          }
+        });
+
+        document.getElementById("exp-count-expired").textContent = groups.expired.length;
+        document.getElementById("exp-count-critical").textContent = groups.critical.length;
+        document.getElementById("exp-count-soon").textContent = groups.expiring_soon.length;
+        document.getElementById("exp-count-safe").textContent = groups.safe.length;
+
+        const sectionConfigs = [
+          {
+            key: "expired",
+            title: "Expired Medicines (Do Not Consume — Dispose Safely)",
+            headerClass: "bg-danger text-white",
+            emptyText: "No expired medicines in your inventory.",
+          },
+          {
+            key: "critical",
+            title: "Critical Expiry Window (Action Required)",
+            headerClass: "text-white",
+            headerStyle: "background-color: #ea580c;",
+            emptyText: "No medicines in the critical expiry window.",
+          },
+          {
+            key: "expiring_soon",
+            title: "Expiring Soon",
+            headerClass: "bg-warning text-dark",
+            emptyText: "No medicines expiring within the upcoming warning window.",
+          },
+          {
+            key: "safe",
+            title: "Safe Shelf Life",
+            headerClass: "bg-success text-white",
+            emptyText: "No long-shelf-life medicines recorded yet.",
+          },
+        ];
+
+        container.innerHTML = sectionConfigs.map((cfg) => {
+          const items = groups[cfg.key];
+          return `
+            <div class="ms-card overflow-hidden">
+              <div class="px-4 py-3 fw-bold d-flex justify-content-between align-items-center ${cfg.headerClass}" style="${cfg.headerStyle || ""}">
+                <span>${escapeHtml(cfg.title)}</span>
+                <span class="badge bg-light text-dark">${items.length}</span>
+              </div>
+              ${
+                items.length === 0
+                  ? `<div class="p-4 text-muted small">${escapeHtml(cfg.emptyText)}</div>`
+                  : `<div class="table-responsive">
+                      <table class="table ms-table mb-0">
+                        <thead>
+                          <tr>
+                            <th>Medicine</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                            <th>Expiry Date</th>
+                            <th>Countdown</th>
+                            <th class="text-end">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${items.map((med) => `
+                            <tr class="${med.is_expired ? "row-expired" : ""}">
+                              <td>
+                                <a href="/medicines/${med.id}/" class="fw-semibold text-decoration-none">${escapeHtml(med.name)}</a>
+                                ${med.batch_number ? `<div class="small text-muted">Batch: ${escapeHtml(med.batch_number)}</div>` : ""}
+                              </td>
+                              <td>${escapeHtml(med.category)}</td>
+                              <td class="fw-semibold">${escapeHtml(med.quantity)} ${escapeHtml(med.unit)}</td>
+                              <td>${escapeHtml(med.expiry_date)}</td>
+                              <td>${renderStatusBadge(med.expiry_status, med.status_label)}</td>
+                              <td class="text-end">
+                                <a href="/medicines/${med.id}/" class="btn btn-sm btn-outline-secondary">Details</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger ms-1" data-del-med="${med.id}" data-del-name="${escapeHtml(med.name)}">
+                                  Remove
+                                </button>
+                              </td>
+                            </tr>
+                          `).join("")}
+                        </tbody>
+                      </table>
+                    </div>`
+              }
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-del-med]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const ok = await confirmAction({
+              title: "Remove Medicine",
+              message: `Delete "${btn.dataset.delName}" from inventory?`,
+              confirmText: "Remove",
+            });
+            if (!ok) return;
+            try {
+              await request(`/api/medicines/${btn.dataset.delMed}/`, { method: "DELETE" });
+              showToast("Medicine removed.", "success");
+              loadExpiryGroups();
+            } catch (err) {
+              showToast(err.message, "danger");
+            }
+          });
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    loadExpiryGroups();
+  });
+</script>
+{% endblock %}

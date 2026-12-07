@@ -1,0 +1,268 @@
+/* ==========================================================================
+   MediSafe – Smart Medicine Inventory and Expiry Management System
+   Custom Theme, Status Badges, Responsive Tables, & Dashboard Styles
+   ========================================================================== */
+
+:root {
+  --ms-primary: #0d9488;
+  --ms-primary-dark: #0f766e;
+  --ms-primary-light: #ccfbf1;
+  --ms-navy: #0f172a;
+  --ms-bg: #f8fafc;
+  --ms-surface: #ffffff;
+  --ms-border: #e2e8f0;
+  --ms-text: #1e293b;
+  --ms-muted: #64748b;
+
+  --ms-safe-bg: #dcfce7;
+  --ms-safe-text: #166534;
+  --ms-soon-bg: #fef3c7;
+  --ms-soon-text: #92400e;
+  --ms-critical-bg: #ffedd5;
+  --ms-critical-text: #9a3412;
+  --ms-expired-bg: #fee2e2;
+  --ms-expired-text: #991b1b;
+}
+
+body {
+  background-color: var(--ms-bg);
+  color: var(--ms-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar Styling */
+.navbar-medisafe {
+  background-color: var(--ms-navy);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-medisafe .navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.navbar-medisafe .nav-link {
+  color: #cbd5e1;
+  font-weight: 500;
+  font-size: 0.92rem;
+  border-radius: 0.375rem;
+  padding: 0.45rem 0.75rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-medisafe .nav-link:hover,
+.navbar-medisafe .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(13, 148, 136, 0.25);
+}
+
+/* Primary Buttons */
+.btn-medisafe {
+  background-color: var(--ms-primary);
+  border-color: var(--ms-primary);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.btn-medisafe:hover,
+.btn-medisafe:focus {
+  background-color: var(--ms-primary-dark);
+  border-color: var(--ms-primary-dark);
+  color: #ffffff;
+}
+
+.btn-outline-medisafe {
+  border-color: var(--ms-primary);
+  color: var(--ms-primary);
+  font-weight: 500;
+}
+
+.btn-outline-medisafe:hover {
+  background-color: var(--ms-primary);
+  color: #ffffff;
+}
+
+/* Cards & Surfaces */
+.ms-card {
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.ms-kpi-card {
+  border-left: 4px solid var(--ms-primary);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ms-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+}
+
+.ms-kpi-card.kpi-danger {
+  border-left-color: #dc2626;
+}
+
+.ms-kpi-card.kpi-warning {
+  border-left-color: #d97706;
+}
+
+.ms-kpi-card.kpi-critical {
+  border-left-color: #ea580c;
+}
+
+.ms-kpi-card.kpi-success {
+  border-left-color: #16a34a;
+}
+
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ms-navy);
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ms-muted);
+}
+
+/* Expiry & Stock Status Badges */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-status-safe {
+  background-color: var(--ms-safe-bg);
+  color: var(--ms-safe-text);
+}
+
+.badge-status-expiring_soon {
+  background-color: var(--ms-soon-bg);
+  color: var(--ms-soon-text);
+}
+
+.badge-status-critical {
+  background-color: var(--ms-critical-bg);
+  color: var(--ms-critical-text);
+}
+
+.badge-status-expired {
+  background-color: var(--ms-expired-bg);
+  color: var(--ms-expired-text);
+}
+
+.badge-low-stock {
+  background-color: #fef9c3;
+  color: #854d0e;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+}
+
+.badge-out-of-stock {
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+}
+
+/* Tables */
+.ms-table thead th {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--ms-border);
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.ms-table tbody td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ms-border);
+}
+
+.ms-table tbody tr.row-expired {
+  background-color: #fef2f2;
+}
+
+/* Hero Section on Landing Page */
+.hero-section {
+  background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 3.5rem 2.5rem;
+}
+
+/* Empty & Loading States */
+.ms-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--ms-muted);
+}
+
+.ms-empty-state i {
+  font-size: 2.5rem;
+  color: #94a3b8;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+/* Chart Containers */
+.chart-wrapper {
+  position: relative;
+  height: 270px;
+  width: 100%;
+}
+
+/* Notification Cards */
+.notif-item-unread {
+  border-left: 4px solid var(--ms-primary);
+  background-color: #f0fdfa;
+}
+
+.notif-item-danger.notif-item-unread {
+  border-left-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.notif-item-warning.notif-item-unread {
+  border-left-color: #d97706;
+  background-color: #fffbeb;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 2.25rem 1.25rem;
+  }
+  .kpi-value {
+    font-size: 1.45rem;
+  }
+}

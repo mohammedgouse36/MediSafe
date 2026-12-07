@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if medicine %}{{ medicine.name }}{% else %}Medicine Details{% endif %} – MediSafe{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="/medicines/" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to Inventory
+  </a>
+</div>
+
+{% if error_message %}
+<div class="alert alert-danger" role="alert">
+  <i class="bi bi-exclamation-octagon-fill me-2"></i>{{ error_message }}
+</div>
+{% elif medicine %}
+  {% if medicine.warning_message %}
+  <div class="alert {% if medicine.is_expired %}alert-danger{% else %}alert-warning{% endif %} d-flex align-items-center" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+    <div><strong>{{ medicine.warning_message }}</strong></div>
+  </div>
+  {% endif %}
+
+  <div class="ms-card p-4 p-md-5 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 border-bottom pb-4 mb-4">
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge bg-secondary">{{ medicine.category }}</span>
+          <span class="badge-status badge-status-{{ medicine.status_slug }}">
+            {{ medicine.expiry_status }} &bull; {{ medicine.status_label }}
+          </span>
+          {% if medicine.is_out_of_stock %}
+          <span class="badge-out-of-stock">Out of Stock</span>
+          {% elif medicine.is_low_stock %}
+          <span class="badge-low-stock">Low Stock</span>
+          {% endif %}
+        </div>
+        <h2 class="fw-bold mb-1">{{ medicine.name }}</h2>
+        <div class="text-muted small">
+          Batch Number: <strong>{{ medicine.batch_number|default:"Not specified" }}</strong>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if medicine.is_usable %}
+        <a href="/consumption/track/?medicine_id={{ medicine.id }}" class="btn btn-medisafe">
+          <i class="bi bi-clipboard2-pulse me-1"></i> Record Consumption
+        </a>
+        {% endif %}
+        <a href="/medicines/{{ medicine.id }}/edit/" class="btn btn-outline-primary">
+          <i class="bi bi-pencil-square me-1"></i> Edit
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline-danger"
+          id="deleteDetailMedBtn"
+          data-medicine-id="{{ medicine.id }}"
+          data-medicine-name="{{ medicine.name }}"
+        >
+          <i class="bi bi-trash me-1"></i> Delete
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="text-muted small text-uppercase fw-semibold">Available Quantity</div>
+        <div class="fs-4 fw-bold mt-1">{{ medicine.quantity }} {{ medicine.unit }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted small text-uppercase fw-semibold">Daily Dose</div>
+        <div class="fs-4 fw-bold mt-1">
+          {% if medicine.daily_dose %}{{ medicine.daily_dose }} {{ medicine.unit }}/day{% else %}As needed{% endif %}
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted small text-uppercase fw-semibold">Purchase Date</div>
+        <div class="fs-5 fw-semibold mt-1">{{ medicine.purchase_date|default:"—" }}</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-muted small text-uppercase fw-semibold">Expiry Date</div>
+        <div class="fs-5 fw-semibold mt-1 {% if medicine.is_expired %}text-danger{% endif %}">
+          {{ medicine.expiry_date }}
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="text-muted small text-uppercase fw-semibold mb-1">Description / Usage Notes</div>
+        <p class="mb-0">{{ medicine.description|default:"No additional notes recorded for this batch." }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ms-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Consumption History for This Batch</h5>
+      <a href="/consumption/history/?medicine_id={{ medicine.id }}" class="small text-decoration-none">Full History &rarr;</a>
+    </div>
+    <div id="detailConsumptionLogs" data-medicine-id="{{ medicine.id }}">
+      <div class="text-muted small">Loading consumption logs...</div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const { request, escapeHtml, formatDateTime, confirmAction, showToast } = window.MediSafeAPI;
+
+    const delBtn = document.getElementById("deleteDetailMedBtn");
+    if (delBtn) {
+      delBtn.addEventListener("click", async () => {
+        const medId = delBtn.dataset.medicineId;
+        const medName = delBtn.dataset.medicineName;
+        const ok = await confirmAction({
+          title: "Delete Medicine Record",
+          message: `Are you sure you want to permanently delete "${medName}" from your inventory?`,
+          confirmText: "Delete Medicine",
+        });
+        if (!ok) return;
+        try {
+          await request(`/api/medicines/${medId}/`, { method: "DELETE" });
+          showToast("Medicine deleted.", "success");
+          window.location.href = "/medicines/";
+        } catch (err) {
+          showToast(err.message, "danger");
+        }
+      });
+    }
+
+    const logsContainer = document.getElementById("detailConsumptionLogs");
+    if (logsContainer) {
+      const medId = logsContainer.dataset.medicineId;
+      try {
+        const data = await request(`/api/consumption/?medicine_id=${encodeURIComponent(medId)}`);
+        if (!data.logs.length) {
+          logsContainer.innerHTML = '<div class="text-muted small">No consumption recorded yet for this medicine.</div>';
+          return;
+        }
+        logsContainer.innerHTML = `
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Quantity Consumed</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.logs.map((log) => `
+                  <tr>
+                    <td>${formatDateTime(log.consumed_at)}</td>
+                    <td class="fw-semibold">${escapeHtml(log.quantity_consumed)} ${escapeHtml(log.unit)}</td>
+                    <td class="text-muted">${escapeHtml(log.notes || "—")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        logsContainer.innerHTML = `<div class="text-danger small">${escapeHtml(err.message)}</div>`;
+      }
+    }
+  });
+</script>
+{% endblock %}

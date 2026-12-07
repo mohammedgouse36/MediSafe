@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Consumption History – MediSafe{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Consumption History</h2>
+    <p class="text-muted small mb-0">Complete chronological log of all recorded medicine doses.</p>
+  </div>
+  <a href="/consumption/track/" class="btn btn-medisafe">
+    <i class="bi bi-plus-circle me-1"></i> Record Consumption
+  </a>
+</div>
+
+<div class="ms-card p-3 mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label for="historyMedicineFilter" class="form-label small fw-semibold">Filter by Medicine</label>
+      <select
+        id="historyMedicineFilter"
+        class="form-select"
+        data-preselected-id="{{ preselected_medicine_id }}"
+      >
+        <option value="">All Medicines</option>
+      </select>
+    </div>
+    <div class="col-md-7 text-md-end">
+      <span class="small text-muted" id="historyCountLabel">Loading records...</span>
+    </div>
+  </div>
+</div>
+
+<div class="ms-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ms-table mb-0">
+      <thead>
+        <tr>
+          <th>Date &amp; Time</th>
+          <th>Medicine Name</th>
+          <th>Quantity Consumed</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="consumptionHistoryBody">
+        <tr>
+          <td colspan="4" class="text-center py-4 text-muted">
+            <span class="spinner-border spinner-border-sm me-2"></span>Loading consumption history...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/consumption.js' %}"></script>
+{% endblock %}
